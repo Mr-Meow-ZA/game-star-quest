@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Minette's Star Quest</title>
+<style>
+/*fonts*/
+*{box-sizing:border-box}
+:root{color-scheme:dark;--pink:#ff84c9;--edge:#694795;--ink:#110c26}
+body{margin:0;background:#0b071a;color:#fffaff;font:600 16px UI,system-ui,sans-serif;overscroll-behavior:none}
+main{background:radial-gradient(ellipse at 50% 39%,#32175870,transparent 68%),radial-gradient(ellipse at bottom,#181039 0%,#0d081e 65%,#090618);min-height:100vh;min-height:100dvh;display:grid;place-items:center;position:relative;isolation:isolate;overflow:hidden;padding:12px 0;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#sky{position:absolute;inset:0;z-index:-1;pointer-events:none}
+#sky i{position:absolute;display:block;background:currentColor;width:var(--sz);height:var(--sz)}
+#sky i.big{box-shadow:0 var(--sz) currentColor,0 calc(-1 * var(--sz)) currentColor,var(--sz) 0 currentColor,calc(-1 * var(--sz)) 0 currentColor,0 0 10px 1px currentColor}
+.wrap{width:min(92vw,1180px,calc((100dvh - 174px)*1.7778));container-type:inline-size}
+header,footer,.tools,.controls,button,.hint,.hud,.hearts,.count,.stage{display:flex;align-items:center}
+header,footer,.hud{justify-content:space-between}
+header{margin:0 0 clamp(15px,2cqw,24px)}
+h1{display:flex;align-items:center;margin:0;gap:1.15cqw;font:700 clamp(23px,4.15cqw,49px)/1 Logo,monospace;letter-spacing:-.05em;color:#fff7ff;text-shadow:0 .075em #7453ad,0 .12em #32174f}
+h1 b{color:var(--pink);font-weight:inherit;text-shadow:0 .075em #bb408b,0 .12em #5a205f}
+#logo{width:1.45em;height:1.1em;image-rendering:pixelated;filter:drop-shadow(0 0 10px #ff4ca737)}
+.tools{gap:clamp(6px,1cqw,12px)}
+button{font:inherit;cursor:pointer;color:inherit;justify-content:center;touch-action:manipulation;border:none;background:none;padding:0}
+button:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.icon,.pad button{width:clamp(34px,4.25cqw,48px);aspect-ratio:1;border:2px solid #51376e;border-radius:10px;background:linear-gradient(#2c1e48,#211538);box-shadow:0 3px #100820,inset 0 -3px #190f30,inset 0 1px #564074;color:#f1e7ff}
+button svg{fill:currentColor;width:52%;height:auto;shape-rendering:crispEdges}
+@media(hover:hover){.icon:hover,.pad button:hover{color:white;border-color:#bc7cfb;background:#463169}#help:hover{color:#fff}}
+button:active,.pad button.held{transform:translateY(2px)}
+.frame{position:relative;padding:6px;background:#241439;border:2px solid #ae73f9;border-radius:15px;box-shadow:0 0 0 3px #382056,0 0 0 5px #180c2b,0 13px 38px #03020e88,0 0 45px #8237e731,inset 0 0 0 2px #502b78}
+.screen{aspect-ratio:16/9;overflow:hidden;position:relative;border-radius:7px;background:#110d42;isolation:isolate;touch-action:none;box-shadow:0 0 0 2px #100926}
+#back,#game,.scan{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#back{object-fit:cover}
+#game{image-rendering:pixelated}
+.scan{background:repeating-linear-gradient(0deg,#20113a0d 0 1px,transparent 1px 4px);box-shadow:inset 0 0 4cqw #13053c55}
+.hud{position:absolute;inset:1.85cqw 2.2cqw auto;font:400 1.65cqw/1 Bit,monospace;text-shadow:0 .17em #291341,0 0 .32em #140d40;pointer-events:none}
+.hearts,.count,.stage{gap:.48cqw}
+.hud canvas{image-rendering:pixelated;filter:drop-shadow(0 .23cqw #16083388);width:3.05cqw}
+.count{gap:.8cqw;margin-right:auto;margin-left:1.6cqw}
+.count:before{content:"";height:2.2cqw;width:.19cqw;background:#b5a7f394;margin-right:.8cqw}
+.count canvas{width:3cqw}
+#stars{padding-top:.32cqw}
+.stage{gap:1cqw;font-size:1.45cqw}
+.stage canvas{width:2.55cqw}
+.stage span{padding-top:.3cqw}
+footer{margin:clamp(18px,2.4cqw,29px) .25cqw 0;color:#d9c9f3;font-size:clamp(13px,1.48cqw,17px)}
+.controls{gap:2.55cqw}
+.hint{gap:.44cqw}
+.hint span{margin-left:.38cqw}
+kbd{display:grid;place-items:center;font:600 .88em UI,system-ui;height:2.04em;min-width:2.14em;line-height:1;border:1.5px solid #604782;background:#2b1e45;color:#fdf6ff;box-shadow:0 2.5px #473061,inset 0 1px #ffffff12;border-radius:6px;padding:0 .57em}
+kbd svg{height:1em;width:1em;fill:currentColor}
+#help{color:#e2ceff;gap:.55em;padding:.3em 0}
+#help i{width:1.32em;aspect-ratio:1;display:grid;place-items:center;font:inherit;line-height:1;border:2px solid #bf9bea;border-radius:50%;color:#d9b9ff}
+.pad,.touch{display:none}
+#veil{position:absolute;inset:0;background:#090520ad;display:grid;place-items:center;backdrop-filter:blur(3px);font-size:1.65cqw}
+#veil[hidden],[hidden]{display:none!important}
+.card{text-align:center;width:min(48cqw,94%);padding:3.1cqw 2.5cqw;background:linear-gradient(#2c1a53,#1b1037);border:2px solid #bf83ff;border-radius:1.2cqw;box-shadow:0 0 0 .45cqw #1d1036,0 1cqw 4cqw #0a052477,inset 0 0 0 .35cqw #543578}
+.eyebrow{font:400 1.2cqw Bit,monospace;color:#ffd266;letter-spacing:.08em}
+h2{font:700 4.6cqw/1 Logo,monospace;color:#fff2fb;text-shadow:0 .08em #9e448d;margin:1.2cqw 0 1.7cqw;letter-spacing:-.045em}
+#copy{line-height:1.6;color:#e1d3ff;margin-bottom:2cqw}
+#copy strong{color:#ffdc79}
+.card button{min-height:4.4cqw;width:68%;margin:1.2cqw auto 0;border-radius:.7cqw;padding:.65cqw 1cqw;background:#442966;border:.15cqw solid #785298;box-shadow:0 .3cqw #150b29}
+.card #go{background:#ff87cb;color:#350e3a;border-color:#ffc4e8;box-shadow:0 .35cqw #aa387c}
+.card button:hover{filter:brightness(1.14)}
+@media(pointer:coarse),(max-width:700px){
+.wrap{width:min(94vw,calc((100dvh - 202px)*1.778))}
+.pad{display:flex;gap:12px;margin-top:22px;touch-action:none}
+.pad button{width:clamp(64px,13cqw,84px);aspect-ratio:1.08;touch-action:none}
+.pad #jump{width:clamp(100px,20cqw,146px);aspect-ratio:auto;margin-left:auto;color:#2a1034;background:#ff92cc;border-color:#ffc7f1;box-shadow:inset 0 -5px #c74489;font:700 clamp(20px,3cqw,30px) Logo,monospace}
+.desktop,.controls{display:none}.touch{display:block}
+}
+@media(max-width:700px){
+.frame{padding:3px;border-radius:10px}
+.screen{border-radius:5px}
+header{margin-bottom:16px}
+.icon{width:30px;border-radius:7px}
+h1{font-size:5.55cqw}.card{width:73%;padding:2cqw 3cqw}.card button{min-height:6.3cqw}#veil{font-size:2.6cqw}.eyebrow{font-size:1.8cqw}
+}
+@media(orientation:landscape) and (max-height:620px){
+.wrap{width:min(89vw,calc((100dvh - 15px)*1.778))}main{padding:0}
+header,footer,.tools{margin:0}
+h1,footer{display:none}.tools{position:fixed;top:7px;right:6px;flex-direction:column;z-index:5}.icon{width:29px}
+.pad{position:absolute;inset:auto -2vw .6vw;z-index:2;pointer-events:none;opacity:.8}.pad button{pointer-events:auto;width:9cqw}.pad #jump{width:16cqw}
+main.modal .pad{display:none}
+}
+main:fullscreen .wrap, main.full .wrap{width:min(calc(100vw - 14px),calc((100dvh - 14px)*1.7778))}
+main:is(:fullscreen,.full) :is(h1,footer){display:none}
+main:is(:fullscreen,.full) .tools{position:fixed;z-index:4;top:9px;right:9px;flex-direction:column;opacity:.25}
+main:is(:fullscreen,.full) .tools:hover{opacity:1}
+main:is(:fullscreen,.full) header{margin:0}
+main:is(:fullscreen,.full){padding:0}
+
+.screen:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0c07318c,transparent 16%);z-index:0;pointer-events:none}
+#back{z-index:-1}
+.stage{text-shadow:0 2px #21104d,0 0 4px #100535,0 0 7px #100535}
+.pad #drop{margin-left:auto}.pad #jump{margin-left:0}
+@media (max-width:440px){.pad{gap:2vw}.pad button{width:16vw}.pad #jump{width:32vw}footer{font-size:3.25vw}}
+@media (pointer:coarse) and (orientation:landscape) and (max-height:620px){
+ .wrap,main:is(:fullscreen,.full) .wrap{width:min(89vw,calc((100dvh - 77px)*1.778))}
+ .pad{position:static;margin:10px auto 0;opacity:1}.pad button{width:58px;height:49px}.pad #jump{width:94px}
+ main.modal .pad{display:flex;visibility:hidden}
+}
+@media(min-height:621px) and (pointer:coarse){
+ main:is(:fullscreen,.full) .wrap{width:min(96vw,calc((100dvh - 124px)*1.778))}
+}
+main:is(:fullscreen,.full) .tools{right:50%;transform:translateX(50%);flex-direction:row;opacity:.4;top:14px;gap:7px}
+main:is(:fullscreen,.full) .icon{width:30px}
+@media(max-width:760px){.controls{gap:1.45cqw}}
+</style>
+</head>
+<body>
+<main id="app">
+<div id="sky" aria-hidden="true"></div>
+<div class="wrap">
+<header>
+<h1><canvas id="logo" width="37" height="28" aria-hidden="true"></canvas><span>Minette's <b>Star Quest</b></span></h1>
+<div class="tools">
+<button type="button" id="audio" class="icon" aria-label="Mute sound" title="Mute sound (M)"><svg viewBox="0 0 24 24"><path d="M2 9h4V7h2V5h2V3h3v18h-3v-2H8v-2H6v-2H2z"/><path id="waves" d="M15 8h2v2h2v4h-2v2h-2v-3h2v-2h-2zM17 4h2v2h2v2h2v8h-2v2h-2v2h-2v-2h2v-2h2V8h-2V6h-2z"/></svg></button>
+<button type="button" id="pause" class="icon" aria-label="Pause" title="Pause (P)"><svg viewBox="0 0 24 24"><path id="bars" d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg></button>
+<button type="button" id="expand" class="icon" aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 24 24"><path id="corners" d="M2 2h8v3H5v5H2zm12 0h8v8h-3V5h-5zM2 14h3v5h5v3H2zm17 0h3v8h-8v-3h5z"/></svg></button>
+</div>
+</header>
+<div class="frame">
+<div class="screen" id="screen">
+<img id="back" src="data:image/png;base64,##sky##" alt="">
+<canvas id="game" width="480" height="270" aria-label="Minette’s Star Quest. Collect all five stars in each stage. Move with arrow keys and press Space twice to double jump."></canvas>
+<div class="scan"></div>
+<div class="hud">
+<div class="hearts" role="img" aria-label="3 hearts"><canvas></canvas><canvas></canvas><canvas></canvas></div>
+<div class="count"><canvas id="coin"></canvas><span id="stars">0/5</span></div>
+<div class="stage"><canvas id="flag"></canvas><span id="stage">STAGE 01</span></div>
+</div>
+<div id="veil" hidden>
+<div class="card" role="dialog" aria-modal="true" aria-labelledby="title">
+<div class="eyebrow" id="eyebrow"></div>
+<h2 id="title"></h2><div id="copy"></div>
+<button type="button" id="go"></button><button type="button" id="again">Restart stage</button>
+</div>
+</div>
+</div>
+</div>
+<div class="pad"><button id="left" aria-label="Move left"><svg viewBox="0 0 16 16"><path d="M7 2h2v2H7v2H5v1h10v3H5v1h2v2h2v2H7v-2H5v-2H3V9H1V7h2V5h2V3h2z"/></svg></button><button id="right" aria-label="Move right"><svg viewBox="0 0 16 16" style="transform:scaleX(-1)"><path d="M7 2h2v2H7v2H5v1h10v3H5v1h2v2h2v2H7v-2H5v-2H3V9H1V7h2V5h2V3h2z"/></svg></button><button id="drop" aria-label="Drop through platform"><svg viewBox="0 0 16 16" style="transform:rotate(-90deg)"><path d="M7 2h2v2H7v2H5v1h10v3H5v1h2v2h2v2H7v-2H5v-2H3V9H1V7h2V5h2V3h2z"/></svg></button><button id="jump">Jump</button></div>
+<footer>
+<div class="controls">
+<div class="hint"><kbd><svg viewBox="0 0 14 14"><path d="M6 1h2v2H6v2H4v1h9v2H4v1h2v2h2v2H6v-2H4V9H2V8H1V6h1V5h2V3h2z"/></svg></kbd><kbd><svg viewBox="0 0 14 14" style="transform:scaleX(-1)"><path d="M6 1h2v2H6v2H4v1h9v2H4v1h2v2h2v2H6v-2H4V9H2V8H1V6h1V5h2V3h2z"/></svg></kbd><span>Move</span></div>
+<div class="hint"><kbd>Space</kbd><span>Jump</span></div>
+<div class="hint"><kbd>Space ×2</kbd><span>Double jump</span></div>
+<div class="hint"><kbd>↓</kbd><span>Drop</span></div>
+<div class="hint"><kbd>R</kbd><span>Restart</span></div>
+</div>
+<span class="touch">Tap jump twice to double jump</span>
+<button id="help"><i>?</i> How to play</button>
+</footer>
+</div>
+</main>
+<script>
+//game
+</script>
+</body>
+</html>
